@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hopewh"
+version = "0.1.0"
+description = "Rational Speech Act models of a marked hope-wh construction under speaker-identity uncertainty"
+requires-python = ">=3.10"
+dependencies = ["matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["hopewh"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
