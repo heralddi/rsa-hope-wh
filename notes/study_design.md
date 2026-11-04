@@ -14,8 +14,8 @@ what listeners take it to mean.
 2. When listeners do accept the marked sentence, how do they split its
    meaning between a desire reading and an information-seeking reading, and
    does that split depend on the speaker description? (Targets the L2 lexicon
-   weight, currently the hand-set 0.6 that single-handedly controls the
-   model's interpretation shift.)
+   weight raised to α; the weight is currently the hand-set 0.6 that
+   single-handedly controls the model's interpretation shift.)
 
 ## Design
 
@@ -27,6 +27,14 @@ Native English listeners; speaker background manipulated in the prompt
 - sentence type: standard declarative complement vs. marked wh-complement
 - predicate: `hope`, `fear`, `wonder`, `know` — so the account is tested
   beyond the one frame it was built on
+
+Describing the speaker fixes the type prior and so switches off the joint
+inference over speaker type that `hopewh/speaker_inference.py` is about. A
+listener who has been told who is speaking has nothing left to infer about
+it, so the two described conditions test only fixed-type listeners.
+Measuring the type posterior needs a third condition with no speaker
+description, in which participants also judge whether the speaker was a
+native speaker of English.
 
 ## Items
 
@@ -48,7 +56,7 @@ Example triple: `I hope that the meeting goes well.` /
 - interpretation: given that the speaker said it, is the speaker expressing a
   hope about the outcome or asking what the outcome will be — a forced choice
   or a slider between the two readings (maps onto the state posterior, and
-  hence onto the lexicon weight)
+  hence onto the lexicon weight raised to α; see `docs/model_assumptions.md`)
 - acceptability, as a check that the marked items are actually perceived as
   marked
 

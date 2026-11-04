@@ -55,13 +55,13 @@ production parameters:
 
 | Parameter | Value | Status |
 | --- | --- | --- |
-| `alpha` (speaker rationality) | 3.0 | Hand-set, within the range fitted RSA models usually land in (see Degen 2023). Note α also rescales costs inside `w(m)` above, so it is not independently interpretable here. |
+| `alpha` (speaker rationality) | 3.0 | Hand-set, within the range fitted RSA models usually land in (see Degen 2023). Note α also rescales costs inside `w(m)` above and is the exponent on the L2 lexicon weight (last section), so it is not independently interpretable here. |
 | Marked-message cost, native | 2.0 | Hand-set; direction motivated by markedness, magnitude arbitrary. |
 | Marked-message cost, L2 | 0.5 | Hand-set; same status. |
-| Message prior, native | (0.49, 0.49, 0.02) | Hand-set. Could be estimated from corpus frequencies of the frames. |
+| Message prior, native | (0.49, 0.49, 0.02) | Hand-set. `hopewh/corpus_prior.py` sets it from COCA counts (White 2021) instead, (0.843, 0.157, 0.00003), with `whether` standing in for the wh-frames; see the README. |
 | Message prior, L2 | (0.40, 0.40, 0.20) | Hand-set. Learner corpora are the natural source. |
 | Type prior P(l2) | swept, default 0.1 | Context-dependent by design; the sweeps show results barely depend on it. |
-| L2 lexicon weight for `hope_what_S` on the uncertainty state | 0.6 | Hand-set, and the single most consequential number: it alone controls the size of the interpretation shift. The judgment study is designed around estimating it. |
+| L2 lexicon weight λ for `hope_what_S` on the uncertainty state | 0.6 | Hand-set, and the single most consequential number: without it there is no interpretation shift, and with the type posterior near 1 it sets the shift's size through λ^α. An interpretation split identifies λ^α, not the weight on its own (last section). |
 
 ## Speaker-type lexicons
 
@@ -73,3 +73,30 @@ that the frame can arise from transfer of an L1 pattern in which an
 interrogative complement under a hope-like predicate is grammatical. That
 transfer story is a hypothesis, not an established fact about any particular
 L1, and the value 0.6 has no independent motivation yet.
+
+## What the planned study can identify
+
+Write λ for the L2 lexicon weight, so the L2 row for `hope_what_S` is
+`(1, λ)`. With the uniform state prior, L0(desire | hope_what_S) = 1/(1 + λ)
+and L0(uncertain | hope_what_S) = λ/(1 + λ). The L2 speaker chooses the
+marked form in state o with probability
+
+    S1(hope_what_S | o) = w(hope_what_S) · L0(o | hope_what_S)^α / Z(o)
+    Z(o) = Σ_m w(m) · L0(o | m)^α
+
+so `w(hope_what_S)` and the `(1 + λ)^α` terms cancel between the two states:
+
+    S1(hope_what_S | uncertain) / S1(hope_what_S | desire) = λ^α · Z(desire) / Z(uncertain)
+
+With the L2 parameters, Z(desire) = 0.411 and Z(uncertain) = 0.402, a ratio
+of 1.021, and both sides equal 0.2206 (`scripts/report_numbers.py` prints
+them; `tests/test_headline_numbers.py` checks the identity for other α and
+λ). A listener certain the speaker is L2 reads the marked form as desire
+with probability 1 / (1 + 0.2206) = 0.819; the joint listener, at a type
+posterior of 0.97, gives 0.824. An observed interpretation split therefore
+identifies λ^α, not λ on its own: (α, λ) = (1, 0.216), (3, 0.6) and
+(10, 0.858) share λ^α = 0.216 and give the joint listener
+L1(desire | hope_what_S) = 0.830, 0.824 and 0.822
+(`figures/lexicon_sweep_by_alpha.svg`). The judgment study can estimate λ^α;
+recovering λ needs an independent estimate of α, which the current design
+does not provide.

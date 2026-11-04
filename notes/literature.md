@@ -19,6 +19,12 @@ entries currently say "hand-set".
 The joint-inference model is the project's answer to a gap in the fixed-type
 setup, and it has clear antecedents:
 
+- Bergen, Levy & Goodman (2016, *Semantics and Pragmatics*): lexical
+  uncertainty, in which the listener infers the speaker's lexicon together
+  with the intended meaning; it also derives M-implicatures, where a costly
+  form carries a marked meaning. The joint listener here is that model with
+  two lexicons tied to speaker types, each type also carrying its own costs
+  and message prior.
 - Gibson et al. (2017, *Psychological Science*): listeners interpret
   implausible sentences from foreign-accented speakers more charitably,
   modeled as a noisy channel with a higher inferred error rate. Same shape as
@@ -33,6 +39,14 @@ setup, and it has clear antecedents:
 - Schuster & Degen (2020, *Cognition*): listeners adapt to speaker-specific
   usage of uncertainty expressions, which is the within-speaker version of the
   same inference.
+- Mayn, Loy & Demberg (2025, *Open Mind*): beliefs about the speaker's
+  reasoning ability, with children and adults as speakers, change pragmatic
+  interpretation. Their speaker types differ in reasoning ability; here both
+  types reason at the same α and differ in lexicon and production parameters.
+- Naszadi, Oliehoek & Monz (2024, *EMNLP*): communication between speakers
+  and listeners at different pragmatic levels, that is, different depths of
+  RSA recursion. Recursion depth is another dimension of speaker type, which
+  this model holds fixed.
 
 None of these model complement-selection errors specifically; the marked
 hope-wh frame is a harder test because the "error" is syntactic and the
@@ -56,6 +70,16 @@ predicate comparison a real test: their account covers the whole
 non-veridical preferential class, so `fear` and `wish` should pattern with
 `hope`, while veridical `know` and rogative `wonder` should not.
 
+White (2021, *Semantics and Pragmatics*) reports corpus and acceptability
+evidence that `hope` and `fear` can take interrogative complements in some
+contexts, which bears on the native lexicon's row `(1, 0)` and is worth
+reading against the semantic account above. The COCA counts released with it
+supply the corpus-informed native prior
+(`data/white2021_complementizer_counts.csv`): summed over tense, aspect,
+modal, transitivity and polarity, `hope` takes `whether` once against 24,995
+`that` complements, `fear` twice against 5,945, and `wonder` 4,654 times
+against 1,083.
+
 Grimshaw (1979) for why predicates select complement types at all; Lahiri
 (2002) for why embedded interrogatives are not interchangeable with
 declarative complements. The model's cartoon of this — one truth-table row
@@ -71,7 +95,7 @@ question worth checking before the transfer story is leaned on (Mandarin
 
 Kasper & Rose (2002) and Slabakova (2010) for the general point that
 pragmatic and semantic development in L2 come apart from lexical knowledge;
-Roberts, Gullberg & Indefrey (2008, *Applied Psycholinguistics*) as a
+Roberts, Gullberg & Indefrey (2008, *Studies in Second Language Acquisition*) as a
 concrete case of L2 interpretation differing with all words known. For this
 project the L2 speaker is only ever a model in the listener's head — no claim
 is made about actual L2 grammars, only about what listeners attribute.
