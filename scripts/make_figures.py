@@ -1,8 +1,9 @@
 """Regenerate the SVG figures referenced from the README.
 
-Run from the repo root after `pip install -e .`. The Date metadata and the
-SVG id salt are pinned so rerunning the script leaves the figures unchanged
-in git.
+Run from the repo root after `pip install -e .[figures]`. The Date metadata
+and the SVG id salt are pinned, and any local matplotlibrc is overridden by
+matplotlib's defaults, so rerunning the script with matplotlib 3.11.0 leaves
+the figures unchanged in git.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+matplotlib.rcdefaults()
 plt.rcParams["svg.hashsalt"] = "hopewh"
 
 from hopewh.hope_wh_scenario import (
@@ -29,6 +31,7 @@ from hopewh.speaker_inference import (
     L2_TYPE,
     l2_prior_sweep,
     lexicon_weight_sweep,
+    marked_desire_at_weight,
     type_posterior,
 )
 
@@ -36,6 +39,8 @@ FIGURE_DIR = Path(__file__).resolve().parents[1] / "figures"
 NATIVE_COLOR = "#4c78a8"
 L2_COLOR = "#f58518"
 MARKED_LABEL = "S1(hope_what_S | desire_positive_S)"
+# One hue, light to dark with increasing alpha; alpha = 3 keeps NATIVE_COLOR.
+ALPHA_COLORS = {1.0: "#88aedb", 3.0: NATIVE_COLOR, 10.0: "#1b3a5e"}
 
 
 def save(fig: plt.Figure, name: str) -> None:
@@ -117,6 +122,33 @@ def lexicon_sweep_figure() -> None:
     save(fig, "lexicon_sweep.svg")
 
 
+def lexicon_sweep_by_alpha_figure() -> None:
+    # The dots mark, on each curve, the weight whose weight**alpha equals that
+    # of the current value (0.6 at alpha = 3).
+    target = L2_TYPE.marked_meaning[1] ** 3.0
+    paired = []
+    fig, ax = plt.subplots(figsize=(6, 4))
+    for alpha, color in ALPHA_COLORS.items():
+        rows = lexicon_weight_sweep(steps=101, alpha=alpha)
+        ax.plot([row[0] for row in rows], [row[1] for row in rows], color=color, label=rf"$\alpha$ = {alpha:g}")
+        weight = target ** (1.0 / alpha)
+        paired.append((weight, marked_desire_at_weight(weight, alpha=alpha)))
+    ax.plot(
+        [row[0] for row in paired],
+        [row[1] for row in paired],
+        linestyle="none",
+        marker="o",
+        color="black",
+        label=rf"$\lambda^\alpha$ = {target:.3f}",
+    )
+    ax.set_ylim(0, 1.05)
+    ax.set_xlabel("L2 lexicon weight for hope_what_S on the uncertainty state")
+    ax.set_ylabel("L1(desire_positive_S | hope_what_S)")
+    ax.set_title("Interpretation by lexicon weight and rationality")
+    ax.legend(loc="lower left")
+    save(fig, "lexicon_sweep_by_alpha.svg")
+
+
 def main() -> None:
     FIGURE_DIR.mkdir(exist_ok=True)
     speaker_choice_figure()
@@ -125,6 +157,7 @@ def main() -> None:
     type_posterior_figure()
     identity_sweep_figure()
     lexicon_sweep_figure()
+    lexicon_sweep_by_alpha_figure()
 
 
 if __name__ == "__main__":

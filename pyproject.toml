@@ -7,10 +7,11 @@ name = "hopewh"
 version = "0.1.0"
 description = "Rational Speech Act models of a marked hope-wh construction under speaker-identity uncertainty"
 requires-python = ">=3.10"
-dependencies = ["matplotlib"]
+dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest"]
+figures = ["matplotlib==3.11.0"]
 
 [tool.setuptools]
 packages = ["hopewh"]
