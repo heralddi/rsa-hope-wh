@@ -10,10 +10,11 @@ Each speaker type also carries its own meaning for the marked form. A native
 speaker who produces `hope what S` at all is assumed to intend the desire
 reading, while an L2 speaker may also use the frame with a wonder-like
 meaning, for example through transfer from a first language in which the
-frame is grammatical. This split matters: cost and prior differences alone
-make the marked form strong evidence about *who* is speaking, but they barely
-move the interpretation of *what* was meant. An interpretation shift needs
-the attributed lexicons to differ.
+frame is grammatical. This split is the only source of an interpretation
+shift: with identical lexicons the marked form is false of the uncertainty
+state for both types, so L1(desire | hope_what_S) is exactly 1 whatever the
+costs and priors. On their own, cost and prior differences make the marked
+form evidence about *who* is speaking, not about *what* was meant.
 """
 
 from __future__ import annotations
@@ -28,11 +29,10 @@ from .hope_wh_scenario import (
     MESSAGES,
     NATIVE_ASSUMPTION,
     OBJECTS,
+    STATE_PRIOR,
     SpeakerAssumption,
 )
 from .rsa_model import Matrix, RSAModel, normalize, normalize_scores
-
-STATE_PRIOR = (0.5, 0.5)
 
 
 @dataclass(frozen=True)
@@ -135,6 +135,17 @@ def marked_desire_interpretation(l2_prior: float, alpha: float = 3.0) -> float:
     return state_posterior((1.0 - l2_prior, l2_prior), alpha=alpha)[MARKED_MESSAGE][DESIRE_STATE]
 
 
+def marked_desire_at_weight(
+    weight: float, l2_prior: float = 0.1, alpha: float = 3.0
+) -> float:
+    """Return L1(desire_positive_S | hope_what_S) for a given L2 lexicon weight."""
+    l2_type = SpeakerType(L2_ASSUMPTION, marked_meaning=(1.0, weight))
+    posterior = state_posterior(
+        (1.0 - l2_prior, l2_prior), types=(NATIVE_TYPE, l2_type), alpha=alpha
+    )
+    return posterior[MARKED_MESSAGE][DESIRE_STATE]
+
+
 def l2_prior_sweep(steps: int = 21) -> list[tuple[float, float, float]]:
     """Sweep the L2 prior; return (prior, L1(l2 | marked), L1(desire | marked)) rows.
 
@@ -153,23 +164,21 @@ def l2_prior_sweep(steps: int = 21) -> list[tuple[float, float, float]]:
 
 
 def lexicon_weight_sweep(
-    l2_prior: float = 0.1, steps: int = 21
+    l2_prior: float = 0.1, steps: int = 21, alpha: float = 3.0
 ) -> list[tuple[float, float]]:
     """Sweep the L2 lexicon's weight for `hope_what_S` on the uncertainty state.
 
     Returns (weight, L1(desire_positive_S | hope_what_S)) rows at a fixed L2
-    prior. This weight is the parameter the judgment study is meant to
-    estimate, so the sweep is the model's prediction for how the
-    interpretation split should track it.
+    prior and rationality. Within the L2 type,
+    S1(hope_what_S | uncertain) / S1(hope_what_S | desire) is weight**alpha
+    times a ratio of the speaker's normalizers, so an interpretation split
+    measured in the judgment study identifies weight**alpha, not the weight
+    on its own (see docs/model_assumptions.md).
     """
     if steps < 2:
         raise ValueError("steps must be at least 2")
     rows = []
     for step in range(steps):
         weight = step / (steps - 1)
-        l2_type = SpeakerType(L2_ASSUMPTION, marked_meaning=(1.0, weight))
-        posterior = state_posterior(
-            (1.0 - l2_prior, l2_prior), types=(NATIVE_TYPE, l2_type)
-        )
-        rows.append((weight, posterior[MARKED_MESSAGE][DESIRE_STATE]))
+        rows.append((weight, marked_desire_at_weight(weight, l2_prior, alpha)))
     return rows

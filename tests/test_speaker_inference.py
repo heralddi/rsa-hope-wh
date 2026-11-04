@@ -4,6 +4,7 @@ from hopewh.hope_wh_scenario import DESIRE_STATE, MARKED_MESSAGE, MESSAGES
 from hopewh.speaker_inference import (
     L2_TYPE,
     NATIVE_TYPE,
+    SpeakerType,
     joint_listener,
     l2_prior_sweep,
     lexicon_weight_sweep,
@@ -76,6 +77,19 @@ def test_lexicon_weight_drives_the_interpretation_shift():
     assert desire_values[0] == pytest.approx(1.0)
     assert desire_values == sorted(desire_values, reverse=True)
     assert desire_values[-1] < 0.75
+
+
+def test_lexicon_weight_sweep_uses_its_alpha():
+    # Each row is the joint listener at the sweep's own alpha, and the
+    # default alpha of 3 gives a clearly different row.
+    default_desire = lexicon_weight_sweep(steps=6)[3][1]
+    for alpha in (1.0, 10.0):
+        weight, desire = lexicon_weight_sweep(steps=6, alpha=alpha)[3]
+        l2_type = SpeakerType(L2_TYPE.assumption, marked_meaning=(1.0, weight))
+        posterior = state_posterior((0.9, 0.1), (NATIVE_TYPE, l2_type), alpha=alpha)
+        assert weight == pytest.approx(0.6)
+        assert desire == pytest.approx(posterior[MARKED_MESSAGE][DESIRE_STATE])
+        assert abs(desire - default_desire) > 0.1
 
 
 def test_type_prior_length_is_checked():

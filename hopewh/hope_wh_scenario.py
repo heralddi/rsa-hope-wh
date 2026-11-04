@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from .rsa_model import RSAModel
 
 OBJECTS = ["desire_positive_S", "uncertain_about_S"]
+STATE_PRIOR = (0.5, 0.5)
 MESSAGES = ["hope_that_S_good", "wonder_what_S", "hope_what_S"]
 TRUTH_TABLE = [
     [1, 0],
@@ -45,7 +46,7 @@ def make_model(assumption: SpeakerAssumption, alpha: float = 3.0) -> RSAModel:
         messages=MESSAGES,
         truth_table=TRUTH_TABLE,
         alpha=alpha,
-        prior_o=(0.5, 0.5),
+        prior_o=STATE_PRIOR,
         prior_m=assumption.message_prior,
         costs=assumption.costs,
     )
