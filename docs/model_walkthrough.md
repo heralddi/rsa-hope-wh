@@ -77,7 +77,7 @@ prediction for the quantity the planned judgment study
 
 ![Interpretation as a function of the attributed lexicon weight](../figures/lexicon_sweep.svg)
 
-That measurement identifies the product term λ^α. Within the L2 type,
+That measurement identifies λ^α. Within the L2 type,
 S1(hope_what_S | uncertain) / S1(hope_what_S | desire) is λ^α times a ratio
 of normalizers (1.02 here), so (α, λ) = (1, 0.216), (3, 0.6) and (10, 0.858),
 all with λ^α = 0.216, give 0.83, 0.82 and 0.82 ([model assumptions](model_assumptions.md)):
