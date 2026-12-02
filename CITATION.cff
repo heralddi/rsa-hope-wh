@@ -4,7 +4,7 @@ type: software
 title: "rsa-hope-wh: Rational Speech Act models of a marked hope-wh construction under speaker-identity uncertainty"
 authors:
   - family-names: Di
-    given-names: Bao
+    given-names: Herald
 version: 0.1.0
 license: MIT
 repository-code: "https://github.com/heralddi/rsa-hope-wh"
