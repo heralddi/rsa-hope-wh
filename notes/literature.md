@@ -1,7 +1,6 @@
 # Reading notes
 
-Working notes tying the modeling choices to the literature. Organized by what
-each strand contributes to the model, not by area.
+Notes on the papers that informed the model.
 
 ## Why RSA at all
 
