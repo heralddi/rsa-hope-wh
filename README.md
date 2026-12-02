@@ -1,7 +1,5 @@
 # Hope-wh under speaker uncertainty
 
-![tests](https://github.com/heralddi/rsa-hope-wh/actions/workflows/tests.yml/badge.svg)
-
 Rational Speech Act (RSA) models of a marked English construction,
 `I hope what will happen`, and of a listener who has to work out who they are
 talking to before deciding what was meant. The project grew out of coursework
